@@ -40,7 +40,7 @@ RUN cargo build --release
 # ----------------------------------------------------
 # Runtime stage
 # ----------------------------------------------------
-FROM debian:stable-slim
+FROM debian:stable-slim AS runtime
 
 ARG ELECTRS_VERSION
 
@@ -48,7 +48,12 @@ ENV APP_USER=electrs \
     APP_USER_HOME=/home/electrs \
     DATA_DIR=/data
 
+# The upgrade applies Debian security fixes published after the base image
+# was built; image-freshness.yml rebuilds the image when new ones appear.
+# Existing config files are kept (confold).
 RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         bash \
