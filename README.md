@@ -151,10 +151,21 @@ This image is designed with safety in mind:
    - Passes `LATEST=true` for the newest release
 
 2. `build-docker.yml` workflow:
-   - Downloads official binaries
-   - Extracts required binaries
-   - Builds and pushes Docker images to GHCR
-   - Creates a GitHub Release for each version
+   - Builds electrs from the signed upstream release tag
+   - Records the runtime base image (`debian:stable-slim`) digest as image labels
+   - Always rebuilds the runtime stage (`apt-get upgrade` pulls in current Debian
+     security fixes); the cargo build stage stays cached
+   - Pushes Docker images to GHCR and Docker Hub
+   - Creates a GitHub Release for each version (not for rebuilds)
+
+3. `image-freshness.yml` workflow (shared logic in
+   [anym001/ci-workflows](https://github.com/anym001/ci-workflows)):
+   - Triggers a rebuild of the newest release when the runtime base image was
+     refreshed upstream or Debian security updates are pending inside the image
+   - A rebuild overwrites the version and `latest` tags
+
+Both checks are dispatched from the homeserver rather than by GitHub's cron,
+which GitHub disables after 60 days of repository inactivity.
 
 ## Contributing
 
