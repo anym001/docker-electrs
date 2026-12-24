@@ -32,12 +32,12 @@ Electrs provides a fast, private, and fully indexed Electrum-compatible API back
 - Fast Electrum server backed by RocksDB
 - Multi-stage Rust build resulting in a small final image
 - Cookie authentication with Bitcoin Core
-- Dynamic user permissions via `PUID`, `PGID`, and `UMASK` (Unraid compatible)
+- Dynamic user permissions via `PUID`, `PGID`, and `UMASK`
 - Simple configuration using `electrs.toml` in the data directory
 - Optional Prometheus metrics endpoint
 - Works with Bitcoin Core (bitcoind) running in a separate container
 - Supports large full-node index databases
-- Compatible with Unraid, Docker CLI, Docker Compose, and Portainer
+- Works with the Docker CLI, Docker Compose, and Portainer
 
 ## Requirements
 
@@ -61,8 +61,8 @@ Minimal example:
 docker run -d \
   --name electrs \
   -p 50001:50001 \
-  -v /mnt/user/bitcoin/electrs:/data \
-  -v /mnt/user/bitcoin/bitcoind:/home/electrs/.bitcoin \
+  -v /path/to/bitcoin/electrs:/data \
+  -v /path/to/bitcoin/bitcoind:/home/electrs/.bitcoin \
   ghcr.io/anym001/docker-electrs:<version>
 ```
 
@@ -71,13 +71,13 @@ With permissions mapping:
 ```
 docker run -d \
   --name electrs \
-  -e PUID=99 \
-  -e PGID=100 \
+  -e PUID=1000 \
+  -e PGID=1000 \
   -e UMASK=002 \
   -p 50001:50001 \
   -p 4224:4224 \
-  -v /mnt/user/bitcoin/electrs:/data \
-  -v /mnt/user/bitcoin/bitcoind:/home/electrs/.bitcoin \
+  -v /path/to/bitcoin/electrs:/data \
+  -v /path/to/bitcoin/bitcoind:/home/electrs/.bitcoin \
   ghcr.io/anym001/docker-electrs:<version>
 ```
 
@@ -115,8 +115,8 @@ electrum_rpc_addr = "0.0.0.0:50001"
 
 | Variable | Description                                                   |
 | :------- | :------------------------------------------------------------ |
-| `PUID`   | Container user UID (maps to host UID). Optional.              |
-| `PGID`   | Container group GID (maps to host GID). Optional.             |
+| `PUID`   | Container user UID (maps to host UID). Default: 99            |
+| `PGID`   | Container group GID (maps to host GID). Default: 100          |
 | `UMASK`  | Default file creation mask inside the container. Default: 002 |
 
 ## Volume Mounts
