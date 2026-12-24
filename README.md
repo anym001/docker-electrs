@@ -1,52 +1,36 @@
 # Electrs Docker Images
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/anym001/docker-electrs/ci.yml?label=Tests)](https://github.com/anym001/docker-electrs/actions/workflows/ci.yml)
-[![Build](https://img.shields.io/github/actions/workflow/status/anym001/docker-electrs/build-docker.yml?label=Build)](https://github.com/anym001/docker-electrs/actions/workflows/build-docker.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/anym001/docker-electrs/blob/HEAD/LICENSE)
 [![Release](https://img.shields.io/github/v/release/anym001/docker-electrs?label=Release)](https://github.com/anym001/docker-electrs/releases)
 [![GHCR](https://img.shields.io/badge/GHCR-docker--electrs-2496ED?logo=docker&logoColor=white)](https://github.com/anym001/docker-electrs/pkgs/container/docker-electrs)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-docker--electrs-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/anym001/docker-electrs)
 
-This repository provides automated Docker images for Electrs.
-Images are built for all official releases starting from `v0.11.0` and pushed to GitHub Container Registry (GHCR).
-The workflow automatically detects new releases from `romanz/electrs` and triggers the Docker build.
-The latest tag is set only for the newest official release.
-
-Electrs provides a fast, private, and fully indexed Electrum-compatible API backed by your own Bitcoin Core node.
-
-## Contents
-
-- [Features](#features)
-- [Requirements](#requirements)
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Environment Variables](#environment-variables)
-- [Volume Mounts](#volume-mounts)
-- [Ports](#ports)
-- [Security](#security)
-- [Automated Build System](#automated-build-system)
-- [Contributing](#contributing)
+**Connect your Electrum wallet to your own Bitcoin node instead of someone else's server.**
+[Electrs](https://github.com/romanz/electrs) indexes the blockchain from your Bitcoin
+Core node and answers wallet requests from it.
 
 ## Features
 
-- Fast Electrum server backed by RocksDB
-- Multi-stage Rust build resulting in a small final image
-- Cookie authentication with Bitcoin Core
-- Dynamic user permissions via `PUID`, `PGID`, and `UMASK`
-- Simple configuration using `electrs.toml` in the data directory
-- Optional Prometheus metrics endpoint
-- Works with Bitcoin Core (bitcoind) running in a separate container
-- Supports large full-node index databases
-- Works with the Docker CLI, Docker Compose, and Portainer
+- **Up to date:** new electrs releases are detected and built automatically, starting
+  from v0.11.0
+- **Verified:** built from source, from the signed upstream release tag
+- **Security updates:** the newest release is rebuilt when its base image or a Debian
+  package gets a security fix
+- **No RPC password needed:** logs in to Bitcoin Core with its cookie file
+- **Small attack surface:** runs as a non-root user on `debian:stable-slim`
+- **Fits your file permissions:** `PUID`, `PGID` and `UMASK` are configurable
+- **Metrics (optional):** Prometheus endpoint
 
 ## Requirements
 
-- A running Bitcoin Core (bitcoind) container
+- A running Bitcoin Core node, for example
+  [docker-bitcoind](https://github.com/anym001/docker-bitcoind). It must not be pruned.
 - RPC port (8332) and P2P port (8333) must be reachable by Electrs
 - A `.cookie` authentication file must be mounted into `/home/electrs/.bitcoin`
 - A configuration file `/data/electrs.toml` must be provided by the user
 
-## Usage
+## Quick start
 
 Images are published to **GHCR** and **Docker Hub** — use whichever you prefer:
 
@@ -91,7 +75,7 @@ Tags:
 You must create a configuration file inside your mounted directory:
 
 ```
-/your/data/dir/electrs.toml
+/path/to/bitcoin/electrs/electrs.toml
 ```
 
 Inside the container this becomes:
@@ -111,7 +95,7 @@ db_dir = "/data/db"
 electrum_rpc_addr = "0.0.0.0:50001"
 ```
 
-## Environment Variables
+### Environment variables
 
 | Variable | Description                                                   |
 | :------- | :------------------------------------------------------------ |
@@ -119,14 +103,14 @@ electrum_rpc_addr = "0.0.0.0:50001"
 | `PGID`   | Container group GID (maps to host GID). Default: 100          |
 | `UMASK`  | Default file creation mask inside the container. Default: 002 |
 
-## Volume Mounts
+### Volumes
 
 | Container Path           | Purpose                                              |
 | :----------------------- | :--------------------------------------------------- |
 | `/data`                  | Electrs data directory (index database, config file) |
 | `/home/electrs/.bitcoin` | Bitcoin Core data directory (cookie auth file)       |
 
-## Ports
+### Ports
 
 | Port        | Description                   |
 | :---------- | :---------------------------- |
@@ -142,11 +126,11 @@ This image is designed with safety in mind:
 - No unnecessary packages installed
 - Ensures safe access to the mounted volume using `PUID`, `PGID`, and `UMASK`
 
-## Automated Build System
+## Automated builds
 
 1. `release-check.yml` workflow:
    - Checks all official Electrs releases
-   - Determines which releases are missing in your repo
+   - Determines which releases are missing in this repository
    - Triggers `build-docker.yml` for missing releases
    - Passes `LATEST=true` for the newest release
 
@@ -164,30 +148,27 @@ This image is designed with safety in mind:
      refreshed upstream or Debian security updates are pending inside the image
    - A rebuild overwrites the version and `latest` tags
 
-Both checks are dispatched from the homeserver rather than by GitHub's cron,
+Both checks are dispatched by an external scheduler rather than by GitHub's cron,
 which GitHub disables after 60 days of repository inactivity.
 
 ## Contributing
 
-PRs are welcome, especially improvements to:
-
-- Docker security hardening
-- Improving automated workflows
-- Enhancing testing or verification
-- Image signing and supply-chain security
-- Documentation
+Bug reports and pull requests are welcome. Start with
+[CONTRIBUTING.md](https://github.com/anym001/docker-electrs/blob/HEAD/CONTRIBUTING.md).
+Please report security issues privately, as described in
+[SECURITY.md](https://github.com/anym001/docker-electrs/blob/HEAD/SECURITY.md).
 
 ## License
 
-The contents of this repository (Dockerfile, scripts, and workflows) are
-licensed under the [MIT License](https://github.com/anym001/docker-electrs/blob/HEAD/LICENSE).
+[MIT](https://github.com/anym001/docker-electrs/blob/HEAD/LICENSE). You may use, change and share the
+contents of this repository (Dockerfile, scripts and workflows).
 
-This project only packages electrs into Docker images; the upstream source
-code is compiled at build time, not modified or redistributed in this
-repository. [electrs](https://github.com/romanz/electrs) is distributed under
-its own MIT license, and all upstream copyrights and trademarks remain with
-their respective owners.
+The images package [electrs](https://github.com/romanz/electrs) unmodified, compiled from
+source. It has its own MIT license, and all upstream copyrights and trademarks remain
+with their respective owners.
+
+Copyright (C) 2025 anym001
 
 ---
 
-Built with [Claude Code](https://claude.com/claude-code).
+Built with [Claude Code](https://claude.com/claude-code)
